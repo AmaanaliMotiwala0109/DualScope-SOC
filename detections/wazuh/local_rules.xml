@@ -1,0 +1,57 @@
+<!--
+  DualScope SOC - custom Wazuh rules.
+  Deploy to: /var/ossec/etc/rules/local_rules.xml on WAZUH-SERVER.
+
+  PROVENANCE: this XML file was transcribed from detections/wazuh/local_rules.pdf,
+  the copy of the deployed rules supplied with this repository. The PDF is
+  retained unchanged as the original artifact. Line wraps introduced by the PDF
+  layout were rejoined; the rule content (ids, levels, if_sid / if_matched_sid,
+  frequency, timeframe, ignore, field regexes, MITRE tags, groups) is unchanged.
+  The 100300 commandLine regex was checked against the rule screenshot in
+  evidence/SOC-004-encoded-powershell/wazuh_custom-rule-100300_xml.png.
+  Before deploying, diff this file against the live copy on WAZUH-SERVER.
+
+  VALIDATION STATUS
+  - 100100: validated live (see scenarios/SOC-002-file-integrity-monitoring.md).
+  - 100300: validated live (see scenarios/SOC-004-encoded-powershell.md).
+  - 100200: detection logic validated live in its PRE-FIX form (no "ignore").
+    The ignore="300" suppression shown below is configured and restart-confirmed
+    but has NOT been re-tested against a fresh live attack. Pending retest.
+
+  Wazuh rule files contain several top-level <group> elements and no single
+  root element, so this file is valid for Wazuh but is not a well-formed
+  standalone XML document. scripts/validate_repo.py wraps it in a temporary
+  root element before running the XML parser.
+-->
+<group name="local,syscheck,">
+  <rule id="100100" level="10">
+    <if_sid>550, 553, 554</if_sid>
+    <field name="file">^/opt/soclab_fim/</field>
+    <description>SOC lab: file created, modified, or deleted in monitored lab folder</description>
+  </rule>
+</group>
+
+<group name="local,authentication_failed,">
+  <rule id="100200" level="10" frequency="5" timeframe="120" ignore="300">
+    <if_matched_sid>5710</if_matched_sid>
+    <same_source_ip />
+    <description>SOC lab: possible SSH brute force (5+ failed logins in 120s from same source)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,pci_dss_11.4,</group>
+  </rule>
+</group>
+
+<group name="local,sysmon,powershell,">
+  <rule id="100300" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\cmd\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)-enc(odedcommand)?\s</field>
+    <description>SOC lab: suspicious encoded PowerShell command launched from cmd.exe</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1027</id>
+    </mitre>
+  </rule>
+</group>

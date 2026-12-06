@@ -1,0 +1,11 @@
+# DualScope SOC - Splunk saved search
+# Name:      Local account created (4720)
+# Schedule:  Cron */5 * * * *  (every 5 minutes)
+# Time range of the underlying search: Last 15 minutes
+# Alert type: Scheduled, trigger when Number of Results > 0
+# Throttle:   suppress on field Account_Name
+# Maps to:    SOC-001 / INC-001, MITRE T1136.001 (Create Account: Local Account)
+#
+# Evidence: evidence/SOC-001-account-creation/splunk_eventcode-4720.png
+
+index=* host="DESKTOP-L3EG03R" EventCode=4720

@@ -1,0 +1,37 @@
+/*
+  DualScope SOC - simplified architecture diagram for the README (rev 2).
+  Render with:
+    dot -Tpng dualscope-architecture-simple.dot -o dualscope-architecture-simple.png -Gdpi=150
+    dot -Tsvg dualscope-architecture-simple.dot -o dualscope-architecture-simple.svg
+  Only documented hosts/networks/connections are shown. Rev 2: balanced
+  16:9 layout, Windows FIM added, operator-run tests shown separately from
+  the Kali attack.
+*/
+digraph DualScopeSOCSimple {
+  graph [bgcolor="#0b0f14", fontname="Inter", fontcolor="#e6edf3", rankdir=LR,
+         splines=spline, nodesep=0.6, ranksep=1.5, pad=0.5, labelloc=t,
+         label=<<font point-size="28">DualScope SOC — Architecture Overview</font><br/><font point-size="16" color="#9aa7b3">Splunk Enterprise and Wazuh, same two endpoints</font><br/><font point-size="14"><font color="#f0883e">&#8212; Splunk telemetry    </font><font color="#3fb950">&#8212; Wazuh telemetry    </font><font color="#f85149">- - Test activity (controlled)</font></font>>];
+  node [fontname="Inter", fontsize=16, fontcolor="#e6edf3", color="#30363d",
+        style="filled,rounded", shape=box, penwidth=1.6, margin=0.26];
+  edge [fontname="Inter", fontsize=13, fontcolor="#9aa7b3", penwidth=2.4];
+
+  kali [label="ATTACKER\nKali Linux VM (192.168.56.102)\nHydra SSH brute force\n(controlled, throttled)", fillcolor="#3d1414", color="#da3633", fontcolor="#ffb4ab"];
+  oper [label="LAB OPERATOR\non-endpoint test commands\naccount creation, encoded PowerShell,\nFIM test files", fillcolor="#3d1414", color="#da3633", fontcolor="#ffb4ab"];
+
+  ubu [label="UBUNTU ENDPOINT\nUBUNTU-AGENT (192.168.56.20)\nauth.log, syslog, auditd, FIM\nWazuh Agent + Splunk Forwarder", fillcolor="#3a2c0a", color="#9e6a03"];
+  win [label="WINDOWS ENDPOINT\nWIN-VM (Windows 10)\nSecurity events, Sysmon, FIM\nWazuh Agent + Splunk Forwarder", fillcolor="#2d1f47", color="#8957e5"];
+
+  splunk [label="SPLUNK ENTERPRISE (HOST)\nindexer + search head, receiver :9997\nSPL detections + scheduled alerts", fillcolor="#15294a", color="#1f6feb", fontsize=17];
+  wazuh  [label="WAZUH SERVER\nmanager + indexer + dashboard\ncustom rules 100100 / 100200 / 100300", fillcolor="#123a1e", color="#238636", fontsize=17];
+
+  kali -> ubu [label="SSH brute force :22", color="#f85149", fontcolor="#f85149", style=dashed, penwidth=2.2];
+  oper -> win [label="run locally", color="#f85149", fontcolor="#f85149", style=dashed, penwidth=2.2];
+  oper -> ubu [label="FIM test files", color="#f85149", fontcolor="#f85149", style=dashed, penwidth=2.2];
+
+  win -> splunk [label="forwarder :9997", color="#f0883e", fontcolor="#f0883e"];
+  ubu -> splunk [label="forwarder :9997", color="#f0883e", fontcolor="#f0883e"];
+  win -> wazuh [label="agent, 192.168.56.0/24", color="#3fb950", fontcolor="#3fb950"];
+  ubu -> wazuh [label="agent, 192.168.100.0/24", color="#3fb950", fontcolor="#3fb950"];
+
+  { rank=same; kali; oper; }
+}

@@ -1,0 +1,54 @@
+# --- Secrets and credentials: never commit ---
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+client.keys
+authd.pass
+*.passwd
+*password*.txt
+secrets/
+credentials*
+
+# --- Lab artifacts too large or too sensitive for the repository ---
+*.ova
+*.ovf
+*.vdi
+*.vmdk
+*.vhd
+*.iso
+*.pcap
+*.pcapng
+rockyou.txt
+*.tgz
+*.tar.gz
+*.zip
+*.7z
+
+# --- Raw logs and local config backups (curated evidence belongs in evidence/) ---
+*.log
+*.log.*
+*.bak
+*.orig
+*.rej
+ossec.conf.before-*
+
+# --- Editor, OS and tooling noise ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+tmp/
+scratch/
+*.tmp

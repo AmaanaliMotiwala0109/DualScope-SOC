@@ -1,0 +1,12 @@
+<!--
+  Paste inside <ossec_config> ... </ossec_config> in /var/ossec/etc/ossec.conf
+  on WAZUH-SERVER. Transcribed from ossec.conf.integration-block.pdf (retained
+  unchanged). Note the element is <alert_format>; a typo of it
+  (<alert_formate>) previously prevented the manager from restarting
+  (docs/troubleshooting.md, entry 6).
+-->
+<integration>
+  <name>custom-brute-webhook</name>
+  <rule_id>100200</rule_id>
+  <alert_format>json</alert_format>
+</integration>

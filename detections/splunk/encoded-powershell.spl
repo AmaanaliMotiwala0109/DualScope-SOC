@@ -1,0 +1,13 @@
+# DualScope SOC - Splunk ad-hoc / dashboard search (not a scheduled alert)
+# Name:      Encoded PowerShell spawned from cmd.exe
+# Maps to:   SOC-004, MITRE T1059.001 (PowerShell) + T1027 (Obfuscated Files)
+#
+# Used to confirm the Sysmon EventCode=1 telemetry this lab's Wazuh custom
+# rule 100300 also keys off of was actually reaching Splunk, independent of
+# Wazuh's own rule-matched-only alert pipeline.
+#
+# Evidence: evidence/SOC-004-encoded-powershell/
+#   splunk_sysmon-event1_all-powershell_264-events.png  (baseline: all powershell.exe launches)
+#   splunk_sysmon-event1_encoded-cmd_parent-cmdexe_5-events.png  (narrowed to the IOA pattern)
+
+index=* host="DESKTOP-L3EG03R" sourcetype="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 CommandLine="*-enc*" ParentImage="*cmd.exe"

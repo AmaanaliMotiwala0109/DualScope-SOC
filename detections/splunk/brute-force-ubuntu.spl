@@ -1,0 +1,23 @@
+# DualScope SOC - Splunk saved search
+# Name:      Brute force ubuntu
+# Schedule:  Cron */5 * * * *  (every 5 minutes)
+# Time range of the underlying search: Last 15 minutes
+# Alert type: Scheduled, trigger when Number of Results > 0
+# Throttle:   suppress on field src_ip
+# Maps to:    SOC-003 / SOC-005, MITRE T1110 (Brute Force)
+#
+# Confirmed firing 5x against the Dec 4 2026 rockyou.txt test run
+# (evidence/SOC-003-ssh-bruteforce/splunk_saved-alert_trigger-history.png,
+# splunk_raw-auth-log-events_39-events.png). Unlike the Wazuh side (rule
+# 100200, fixed with an ignore window - see detections/wazuh/), this SPL
+# query re-aggregates from raw auth.log every run rather than maintaining
+# correlation state between runs, so repeat firing here across consecutive
+# 5-minute scheduler windows is expected behavior, not a bug: each run is an
+# independent "is there still a brute-force pattern in the last 15 minutes"
+# check.
+
+index=* host="ubuntuwazuhagents" source="/var/log/auth.log" ("Failed password" OR "Invalid user")
+| rex field=_raw "from (?<src_ip>\d+\.\d+\.\d+\.\d+)"
+| bin _time span=2m
+| stats count by _time, src_ip
+| where count>=5

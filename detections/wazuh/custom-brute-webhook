@@ -1,0 +1,17 @@
+#!/bin/bash
+# DualScope SOC - Wazuh integration script
+# Installed at: /var/ossec/integrations/custom-brute-webhook  (on WAZUH-SERVER)
+# Must be: owned by root:wazuh, mode 750, executable.
+#
+# Wazuh calls integration scripts as:  <script> <alert_file> <hook_url (unused here)>
+# $1 = path to a temp file containing the single matching alert as JSON
+#
+# This intentionally stays this simple. Earlier attempts at a "smarter"
+# version (jq-based field extraction, formatted Slack-style messages) kept
+# getting corrupted by shell heredoc/quoting issues when written over SSH
+# (see docs/troubleshooting.md). A trivial append cannot be corrupted the
+# same way, and the full raw alert JSON is still available for any
+# downstream tooling (SIEM forwarding, a future real webhook, grep/jq
+# analysis) to consume later.
+
+cat "$1" >> /var/log/soc_lab_notifications.log

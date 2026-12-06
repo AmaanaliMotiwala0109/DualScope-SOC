@@ -1,0 +1,29 @@
+# DualScope SOC - "SOC Lab Overview" Splunk dashboard
+# Four panels, queries below. Evidence for each in evidence/setup/.
+
+# --- Panel 1: Log sources ---
+index=* | stats count by host, sourcetype, index
+
+# --- Panel 2: Top Windows Security events (column chart by EventCode) ---
+index=* host="DESKTOP-L3EG03R" source="WinEventLog:Security" EventCode IN (4624,4625,4720,4726)
+| eval action=case(EventCode=4624,"logon success",EventCode=4625,"logon Failed",EventCode=4720,"Account Created",EventCode=4726,"Account Deleted")
+| stats count by action
+
+# --- Panel 3: Top Sysmon processes (forwarder noise excluded) ---
+index=* host="DESKTOP-L3EG03R" source="*Sysmon*" EventCode=1
+NOT Image="C:\\Program Files\\SplunkUniversalForwarder\\*"
+| stats count by Image
+| sort - count
+| head 10
+
+# --- Panel 4: Linux sudo commands ---
+# NOTE: "NOT seed-passwd" was added after the Splunk forwarder's admin seed
+# password was accidentally logged via a sudo invocation on UBUNTU-AGENT
+# and indexed through auth.log before the password was rotated. See
+# docs/troubleshooting.md and LIMITATIONS.md - kept here deliberately as
+# honest documentation of a real credential-exposure incident and its fix,
+# not scrubbed from the history.
+index=* host="ubuntuwazuhagents" source="/var/log/auth.log" sudo COMMAND
+| rex "COMMAND=(?<cmd>.+)$"
+| search NOT cmd="*seed-passwd*"
+| table _time cmd

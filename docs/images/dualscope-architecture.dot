@@ -1,0 +1,126 @@
+/*
+  DualScope SOC - detailed architecture diagram source (rev 2).
+  Render with:
+    dot -Tpng dualscope-architecture.dot -o dualscope-architecture.png -Gdpi=110
+    dot -Tsvg dualscope-architecture.dot -o dualscope-architecture.svg
+
+  Only hosts, components, networks and flows documented in docs/architecture.md,
+  detections/wazuh/ and the scenario write-ups are shown. No invented IP
+  addresses or connections. Rev 2 changes versus rev 1:
+    - Kali edge now ends at the Ubuntu auth.log, not at the Wazuh agent.
+    - Added the lab operator's on-endpoint tests (SOC-001, 002, 004), which
+      did not come from Kali.
+    - Windows Security events now also feed the Wazuh agent (rule 60109, SOC-001).
+    - Added Windows FIM (C:\soclab_fim, SOC-002) and the Wazuh Dashboard on
+      WAZUH-SERVER, with the HOST reaching it through a browser.
+    - Added the built-in Vulnerability Detection module (INC-002).
+    - Rule 100200 is annotated "live retest pending".
+    - Layout made compact so text stays readable when embedded.
+*/
+digraph DualScopeSOC {
+  graph [
+    bgcolor="#0b0f14", fontname="Inter", fontcolor="#e6edf3",
+    rankdir=TB, splines=spline, nodesep=0.35, ranksep=0.7,
+    labelloc=t, pad=0.4, compound=true,
+    label=<<font point-size="26">DualScope SOC — Detailed Architecture</font><br/><font point-size="15" color="#9aa7b3">Splunk Enterprise and Wazuh on the same two endpoints</font>>
+  ];
+  node [fontname="Inter", fontsize=13, fontcolor="#e6edf3", color="#30363d",
+        style="filled,rounded", shape=box, penwidth=1.4, margin="0.14,0.10"];
+  edge [fontname="Inter", fontsize=11, fontcolor="#9aa7b3", penwidth=1.8, arrowsize=0.85];
+
+  /* ---- Test activity ---- */
+  subgraph cluster_kali {
+    label="ATTACKER — Kali Linux VM (192.168.56.102)"; fontsize=13; fontcolor="#f85149";
+    style="rounded"; color="#da3633"; bgcolor="#2b0f0e";
+    kali [label="Hydra\nSSH brute force (SOC-003/005)\ncontrolled, throttled -t 1 -W 2", fillcolor="#3d1414"];
+  }
+  subgraph cluster_operator {
+    label="LAB OPERATOR — commands run on the endpoints"; fontsize=13; fontcolor="#f85149";
+    style="rounded"; color="#da3633"; bgcolor="#2b0f0e";
+    oper [label="net user /add (SOC-001)\ncmd.exe /c powershell.exe -enc (SOC-004)\nfile create / modify / delete (SOC-002)", fillcolor="#3d1414"];
+  }
+
+  /* ---- Endpoints ---- */
+  subgraph cluster_winvm {
+    label="WIN-VM — Windows 10 (VirtualBox)"; fontsize=13; fontcolor="#a371f7";
+    style="rounded"; color="#8957e5"; bgcolor="#1f1330";
+    win_sec    [label="Windows Security events\n(4720, 4624, 4625 ...)", shape=note, fillcolor="#2d1f47"];
+    win_sysmon [label="Sysmon EventCode 1\n(process creation)", fillcolor="#2d1f47"];
+    win_fim    [label="File Integrity Monitoring\nC:\\soclab_fim", fillcolor="#2d1f47"];
+    win_sfwd   [label="Splunk Universal\nForwarder", fillcolor="#3d2a63", penwidth=2];
+    win_wagent [label="Wazuh Agent", fillcolor="#3d2a63", penwidth=2];
+    { rank=same; win_sec; win_sysmon; win_fim; }
+    { rank=same; win_sfwd; win_wagent; }
+  }
+  subgraph cluster_ubuntu {
+    label="UBUNTU-AGENT — Ubuntu (192.168.56.20)"; fontsize=13; fontcolor="#d29922";
+    style="rounded"; color="#9e6a03"; bgcolor="#2b2008";
+    u_auth   [label="auth.log + syslog", shape=note, fillcolor="#3a2c0a"];
+    u_fim    [label="File Integrity Monitoring\n/opt/soclab_fim (realtime)", fillcolor="#3a2c0a"];
+    u_auditd [label="auditd\n(execve watch: soc_exec)", fillcolor="#3a2c0a"];
+    u_sfwd   [label="Splunk Universal\nForwarder", fillcolor="#4a3a12", penwidth=2];
+    u_wagent [label="Wazuh Agent", fillcolor="#4a3a12", penwidth=2];
+    { rank=same; u_auth; u_fim; u_auditd; }
+    { rank=same; u_sfwd; u_wagent; }
+  }
+
+  /* ---- Backends ---- */
+  subgraph cluster_host {
+    label="HOST — Windows (physical), 192.168.56.1"; fontsize=13; fontcolor="#58a6ff";
+    style="rounded"; color="#1f6feb"; bgcolor="#0d1b2e";
+    host_splunk  [label="Splunk Enterprise\nindexer + search head\nreceiver :9997\n4 SPL detections, scheduled alerts,\nSOC Lab Overview dashboard", fillcolor="#15294a"];
+    host_browser [label="Browser\n(Wazuh dashboard access)", fillcolor="#15294a"];
+  }
+  subgraph cluster_wserver {
+    label="WAZUH-SERVER — Ubuntu (manager + indexer + dashboard, all-in-one)"; fontsize=13; fontcolor="#3fb950";
+    style="rounded"; color="#238636"; bgcolor="#0e2415";
+    w_manager [label="Wazuh Manager\ndecoders + built-in rules\ncustom rules 100100 / 100200 / 100300", fillcolor="#123a1e"];
+    w_vuln    [label="Vulnerability Detection\n(built-in module, INC-002)", fillcolor="#123a1e"];
+    w_rule    [label="Rule 100200: SSH brute-force aggregation\nfrequency=5 timeframe=120 ignore=300\n(ignore fix: live retest pending)", shape=note, fillcolor="#123a1e"];
+    w_integ   [label="Integration script custom-brute-webhook\n(appends to a local file; not a webhook)", shape=component, fillcolor="#123a1e"];
+    w_log     [label="/var/log/soc_lab_notifications.log", shape=cylinder, fillcolor="#123a1e"];
+    w_indexer [label="Wazuh Indexer\n(rule-matched events only)", fillcolor="#123a1e"];
+    w_dash    [label="Wazuh Dashboard", fillcolor="#123a1e"];
+  }
+
+  /* ---- Test activity ---- */
+  kali -> u_auth [label=" SSH brute force, port 22", color="#f85149", fontcolor="#f85149", style=dashed, penwidth=2.2];
+  oper -> win_sysmon [lhead=cluster_winvm, label=" run locally", color="#f85149", fontcolor="#f85149", style=dashed];
+  oper -> u_fim [lhead=cluster_ubuntu, label=" FIM test files", color="#f85149", fontcolor="#f85149", style=dashed];
+
+  /* ---- Endpoint-internal flow ---- */
+  win_sec -> win_sfwd [color="#f0883e"];
+  win_sysmon -> win_sfwd [color="#f0883e"];
+  win_sec -> win_wagent [color="#3fb950"];
+  win_sysmon -> win_wagent [color="#3fb950"];
+  win_fim -> win_wagent [color="#3fb950"];
+  u_auth -> u_sfwd [color="#f0883e"];
+  u_auth -> u_wagent [color="#3fb950"];
+  u_fim -> u_wagent [color="#3fb950"];
+  u_auditd -> u_wagent [color="#3fb950"];
+
+  /* ---- Splunk pipeline (orange) ---- */
+  win_sfwd -> host_splunk [label=" :9997", color="#f0883e", fontcolor="#f0883e", penwidth=2.4];
+  u_sfwd   -> host_splunk [label=" :9997", color="#f0883e", fontcolor="#f0883e", penwidth=2.4];
+
+  /* ---- Wazuh pipeline (green) ---- */
+  win_wagent -> w_manager [label=" 192.168.56.0/24", color="#3fb950", fontcolor="#3fb950", penwidth=2.4];
+  u_wagent   -> w_manager [label=" 192.168.100.0/24 (internal)", color="#3fb950", fontcolor="#3fb950", penwidth=2.4];
+  w_manager -> w_rule    [label=" rule_id 100200", color="#3fb950", fontcolor="#3fb950"];
+  w_rule    -> w_integ   [label=" alert_format=json", color="#3fb950", fontcolor="#3fb950"];
+  w_integ   -> w_log     [label=" append raw JSON", color="#3fb950", fontcolor="#3fb950"];
+  w_manager -> w_indexer [color="#3fb950"];
+  w_manager -> w_vuln    [color="#3fb950", style=dotted];
+  w_indexer -> w_dash    [color="#3fb950"];
+  w_dash -> host_browser [label=" 192.168.56.0/24", color="#3fb950", fontcolor="#3fb950", penwidth=2.4];
+
+  /* ---- Legend ---- */
+  legend [shape=plaintext, label=<
+    <table border="1" cellborder="0" cellspacing="6" color="#30363d" bgcolor="#0b0f14">
+      <tr><td><font color="#f0883e">&#8212; Splunk telemetry</font></td>
+          <td><font color="#3fb950">&#8212; Wazuh telemetry</font></td>
+          <td><font color="#f85149">- - Test activity (controlled)</font></td>
+          <td><font color="#9aa7b3">Design diagram, not captured output</font></td></tr>
+    </table>>];
+  w_log -> legend [style=invis];
+}
