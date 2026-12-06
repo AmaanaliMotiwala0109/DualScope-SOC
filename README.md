@@ -82,7 +82,7 @@ the full captions.
 | Kind of image | Location | Evidence? |
 |---|---|---|
 | Conceptual illustrations (the three below) | `docs/images/` | No |
-| **Accurate architecture diagrams** (Graphviz, rendered from `.dot` sources; use these for topology) | `docs/images/dualscope-architecture*.{png,svg,dot}` | No, they describe the design |
+| **Architecture diagrams** (PNG images used for project documentation) | `docs/images/dualscope-architecture*.png` | No, they describe the design |
 | **Real Splunk / Wazuh / terminal screenshots** | [`evidence/`](evidence/) | **Yes** |
 
 **Platform overview** *(conceptual)* —
