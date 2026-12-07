@@ -6,6 +6,6 @@
 # Throttle:   suppress on field Account_Name
 # Maps to:    SOC-001 / INC-001, MITRE T1136.001 (Create Account: Local Account)
 #
-# Evidence: evidence/SOC-001-account-creation/splunk_eventcode-4720.png
+# Evidence: evidence/INC-001-local-account-creation/splunk_eventcode-4720.png
 
 index=* host="DESKTOP-L3EG03R" EventCode=4720

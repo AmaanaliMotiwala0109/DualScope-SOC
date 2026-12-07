@@ -33,9 +33,9 @@ within their respective polling windows.
   as the lab operator's own admin account, not an unrecognized identity.
 
 ## Evidence Collected
-- `evidence/SOC-001-account-creation/splunk_eventcode-4720.png` — Splunk
+- `evidence/INC-001-local-account-creation/splunk_eventcode-4720.png` — Splunk
   alert detail, 1 event, `EventCode=4720`, `ComputerName=DESKTOP-L3EG03R`.
-- `evidence/SOC-001-account-creation/wazuh_rule-60109.png` — Wazuh alert
+- `evidence/INC-001-local-account-creation/wazuh_rule-60109.png` — Wazuh alert
   detail, 2 hits, `subjectUserName: [redacted]`,
   `targetUserName: soctest002`.
 

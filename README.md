@@ -162,7 +162,7 @@ rule or alert fired and is backed by evidence in `evidence/`;
 
 | Scenario | Splunk | Wazuh | Key evidence |
 |---|---|---|---|
-| SOC-001 account creation | Validated | Validated (built-in rule 60109) | [`splunk_eventcode-4720.png`](evidence/SOC-001-account-creation/splunk_eventcode-4720.png), [`wazuh_rule-60109.png`](evidence/SOC-001-account-creation/wazuh_rule-60109.png) |
+| SOC-001 account creation | Validated | Validated (built-in rule 60109) | [`splunk_eventcode-4720.png`](evidence/INC-001-local-account-creation/splunk_eventcode-4720.png), [`wazuh_rule-60109.png`](evidence/INC-001-local-account-creation/wazuh_rule-60109.png) |
 | SOC-002 file integrity monitoring | Not implemented | Validated on Linux (full lifecycle) and on Windows (built-in rules only); custom rule 100100 is Linux-only and recorded as partially validated in `comparison.md` | [`wazuh_rule-100100_hit.png`](evidence/SOC-002-file-integrity-monitoring/wazuh_rule-100100_hit.png), [`wazuh_rule-554_windows-fim.png`](evidence/SOC-002-file-integrity-monitoring/wazuh_rule-554_windows-fim.png) |
 | SOC-003 SSH brute force | Validated (alert fired 5x on the 4 Dec 2026 run) | Rule 5710 validated; rule 100200 validated **before** the fix (re-fired 5-7x per attack); **after** the fix: **partially validated, live retest pending** | [`splunk_saved-alert_trigger-history.png`](evidence/SOC-003-ssh-bruteforce/splunk_saved-alert_trigger-history.png), [`wazuh_discover_rule-100200_5-hits_dec4.png`](evidence/SOC-003-ssh-bruteforce/wazuh_discover_rule-100200_5-hits_dec4.png) |
 | SOC-004 encoded PowerShell | Validated | Validated (custom rule 100300) | [`splunk_sysmon-event1_encoded-cmd_parent-cmdexe_5-events.png`](evidence/SOC-004-encoded-powershell/splunk_sysmon-event1_encoded-cmd_parent-cmdexe_5-events.png), [`wazuh_discover_rule-100300_hit.png`](evidence/SOC-004-encoded-powershell/wazuh_discover_rule-100300_hit.png) |
@@ -295,7 +295,7 @@ The searches contain this lab's host names (`DESKTOP-L3EG03R`,
    and confirm telemetry reaches both platforms before attacking (the
    Splunk "log sources" panel; Wazuh Discover for the agent).
 2. Pick a scenario and follow its `REPRODUCE.md`:
-   [SOC-001](evidence/SOC-001-account-creation/REPRODUCE.md),
+   [SOC-001](evidence/INC-001-local-account-creation/REPRODUCE.md),
    [SOC-002](evidence/SOC-002-file-integrity-monitoring/REPRODUCE.md),
    [SOC-003](evidence/SOC-003-ssh-bruteforce/REPRODUCE.md),
    [SOC-004](evidence/SOC-004-encoded-powershell/REPRODUCE.md),

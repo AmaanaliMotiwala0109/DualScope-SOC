@@ -105,7 +105,7 @@ that pending-retest language for rule 100200 is still present.
 
 ## Update: pre-publication pass
 
-- Evidence screenshots reviewed (visual + OCR). Redacted a real personal name and machine SIDs in `evidence/SOC-001-account-creation/wazuh_rule-60109.png` and a user-profile path in `evidence/setup/splunk_dashboard_linux-sudo-commands-panel.png`. The name was also replaced in `INC-001` and `SOC-001`.
+- Evidence screenshots reviewed (visual + OCR). Redacted a real personal name and machine SIDs in `evidence/INC-001-local-account-creation/wazuh_rule-60109.png` and a user-profile path in `evidence/setup/splunk_dashboard_linux-sudo-commands-panel.png`. The name was also replaced in `INC-001` and `SOC-001`.
 - The faulty technical-architecture illustration (technical-architecture graphic) was retired and deleted; the Graphviz diagrams are the topology reference.
 - MIT `LICENSE` added.
 

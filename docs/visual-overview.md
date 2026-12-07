@@ -112,7 +112,7 @@ The only screenshots of the actual tools are under [`../evidence/`](../evidence/
 | Folder | Contents |
 |---|---|
 | [`evidence/setup/`](../evidence/setup/) | Splunk dashboard panels and a Linux sudo-log query |
-| [`evidence/SOC-001-account-creation/`](../evidence/SOC-001-account-creation/) | Splunk EventCode 4720 search; Wazuh rule 60109 |
+| [`evidence/INC-001-local-account-creation/`](../evidence/INC-001-local-account-creation/) | Splunk EventCode 4720 search; Wazuh rule 60109 |
 | [`evidence/SOC-002-file-integrity-monitoring/`](../evidence/SOC-002-file-integrity-monitoring/) | Wazuh FIM events, rules 100100 / 554, terminal output |
 | [`evidence/SOC-003-ssh-bruteforce/`](../evidence/SOC-003-ssh-bruteforce/) | Hydra runs, Splunk alert history and SPL, Wazuh rule 100200 hits, local notification log |
 | [`evidence/SOC-004-encoded-powershell/`](../evidence/SOC-004-encoded-powershell/) | Splunk Sysmon searches, Wazuh rule 100300 hit, auditd hits |

@@ -76,9 +76,9 @@ agent.name: WIN-VM AND rule.id: 60109
 
 ## 8. Evidence
 
-- `evidence/SOC-001-account-creation/splunk_eventcode-4720.png` — 1 event,
+- `evidence/INC-001-local-account-creation/splunk_eventcode-4720.png` — 1 event,
   `EventCode=4720`, `ComputerName=DESKTOP-L3EG03R`.
-- `evidence/SOC-001-account-creation/wazuh_rule-60109.png` — 2 hits,
+- `evidence/INC-001-local-account-creation/wazuh_rule-60109.png` — 2 hits,
   `targetUserName: soctest002`.
 
 ## 9. Investigation Procedure
